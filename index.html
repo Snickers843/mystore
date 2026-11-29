@@ -7,8 +7,8 @@
     <script src="https://telegram.org"></script>
     <style>
         body {
-            background-color: var(--tg-theme-bg-color, #181818);
-            color: var(--tg-theme-text-color, #ffffff);
+            background-color: #181818;
+            color: #ffffff;
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 15px;
@@ -20,7 +20,7 @@
             gap: 12px;
         }
         .card {
-            background: var(--tg-theme-secondary-bg-color, #252525);
+            background: #252525;
             border-radius: 14px;
             padding: 12px;
             text-align: center;
@@ -48,10 +48,6 @@
     <div class="grid" id="catalog"></div>
 
     <script>
-        let tg = window.Telegram.WebApp;
-        tg.expand();
-
-        // Список товарів (можна легко міняти під будь-який магазин!)
         const products = [
             { id: 1, name: "Кросівки Air", price: 2400, icon: "👟" },
             { id: 2, name: "Худі Oversize", price: 1350, icon: "🧥" },
@@ -60,8 +56,8 @@
         ];
 
         let cart = [];
-
         const catalogDiv = document.getElementById("catalog");
+
         products.forEach(item => {
             const card = document.createElement("div");
             card.className = "card";
@@ -75,6 +71,9 @@
             `;
             catalogDiv.appendChild(card);
         });
+
+        let tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) tg.expand();
 
         function toggleItem(id) {
             const item = products.find(p => p.id === id);
@@ -91,26 +90,16 @@
                 btn.classList.remove("added");
             }
 
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            updateMainButton();
-        }
-
-        function updateMainButton() {
-            if (cart.length > 0) {
-                let total = cart.reduce((sum, item) => sum + item.price, 0);
-                tg.MainButton.setText(`Оформити замовлення (${total} грн)`);
-                tg.MainButton.show();
-            } else {
-                tg.MainButton.hide();
+            if (tg) {
+                if (cart.length > 0) {
+                    let total = cart.reduce((sum, i) => sum + i.price, 0);
+                    tg.MainButton.setText(`Оформити замовлення (${total} грн)`);
+                    tg.MainButton.show();
+                } else {
+                    tg.MainButton.hide();
+                }
             }
         }
-
-        // Коли клієнт тисне головну кнопку знизу — відправляємо замовлення в бот!
-        Telegram.WebApp.onEvent("mainButtonClicked", function() {
-            let names = cart.map(i => `${i.name} (${i.price} грн)`).join(", ");
-            let total = cart.reduce((sum, item) => sum + item.price, 0);
-            tg.sendData(`Замовлення з магазину: ${names}. Разом: ${total} грн`);
-        });
     </script>
 </body>
 </html>
