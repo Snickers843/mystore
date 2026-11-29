@@ -314,16 +314,9 @@ names.push(cart[i].name + ' (' + cart[i].price + ' грн)');
 var total = document.getElementById('totalText').innerText;
 var resBox = document.getElementById('orderResult');
 resBox.style.display = 'block';
-resBox.innerHTML = '🎉 Замовлення сформовано!
-
-' +
-'📦 Обрано: ' + names.join(', ') + '
-' +
-'💰 Сума: ' + total + '
-' +
-'👤 Ваш контакт: ' + contact + '
-
-' +
-'Ми вже перевіряємо оплату та напишемо вам найближчим часом!';
-notify('✅ Замовлення прийнято!');
-};
+            resBox.innerHTML = 'Замовлення сформовано! Обрано: ' + names.join(', ') + '. Сума: ' + total + '. Контакт: ' + contact;
+            notify('✅ Замовлення прийнято!');
+        };
+    </script>
+</body>
+</html>
