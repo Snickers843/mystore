@@ -3,320 +3,189 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BotStudio | Магазин ботів</title>
+    <title>BotStudio | Магазин</title>
+    <script src="https://telegram.org"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        body { background: #111318; color: #fff; padding-bottom: 80px; }
-        .top { position: sticky; top: 0; background: #181b22; padding: 12px 16px; border-bottom: 1px solid #2a2e3b; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
-        .cart-pill { background: #2f80ed; color: #fff; border: none; padding: 8px 14px; border-radius: 18px; font-weight: bold; cursor: pointer; }
-        .banner { margin: 14px; padding: 15px; border-radius: 14px; background: linear-gradient(135deg, #1d263b, #2c1e3e); border: 1px solid #3c4c73; }
-        .tag { background: #f2994a; color: #000; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 8px; display: inline-block; margin-bottom: 6px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px; }
-        .card { background: #181b22; border: 1px solid #2a2e3b; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
-        .card.promo { border-color: #f2994a; background: #221e19; }
-        .title { font-weight: bold; font-size: 14px; margin: 6px 0 4px; }
-        .desc { font-size: 11px; color: #aaa; margin-bottom: 10px; }
-        .price { color: #56ccf2; font-weight: bold; font-size: 15px; margin-bottom: 8px; }
-        .btn { width: 100%; background: #2f80ed; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
-        .btn.added { background: #27ae60; }
-        .page { display: none; padding: 14px; }
-        .page.active { display: block; }
-        .box { background: #181b22; border: 1px solid #2a2e3b; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
-        .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #2a2e3b; font-size: 13px; cursor: pointer; }
-        .row:last-child { border: none; }
-        .input { width: 100%; background: #181b22; border: 1px solid #3a3f4e; color: #fff; padding: 11px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
-        .card-box { background: #141e26; border: 1px dashed #2ecc71; padding: 14px; border-radius: 12px; text-align: center; margin-bottom: 12px; }
-        .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #27ae60; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.5); white-space: nowrap; }
-        .nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #181b22; border-top: 1px solid #2a2e3b; display: flex; padding: 10px 0; z-index: 99; }
+        body { background: #141720; color: #fff; font-family: Arial, sans-serif; margin: 0; padding: 14px; padding-bottom: 75px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .cart-btn { background: #2f80ed; color: #fff; border: none; padding: 8px 14px; border-radius: 15px; font-weight: bold; cursor: pointer; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card { background: #1e222d; border: 1px solid #2e3446; border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+        .promo { border-color: #f2994a; background: #26211b; }
+        .btn { background: #2f80ed; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; }
+        .added { background: #27ae60; }
+        .box { background: #1e222d; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #2e3446; }
+        .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2e3446; font-size: 13px; }
+        .input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #141720; color: #fff; box-sizing: border-box; margin-bottom: 10px; }
+        .card-box { border: 1px dashed #2ecc71; padding: 12px; border-radius: 10px; text-align: center; margin: 10px 0; }
+        .nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #181b22; border-top: 1px solid #2e3446; display: flex; padding: 10px 0; }
         .nav button { flex: 1; background: none; border: none; color: #888; font-size: 13px; font-weight: bold; cursor: pointer; }
         .nav button.active { color: #56ccf2; }
     </style>
 </head>
 <body>
 
-    <div id="toast" class="toast">Повідомлення</div>
-
     <div class="top">
-        <div><b>🤖 BotStudio</b> <span style="color:#2ecc71; font-size:11px;">● 24/7</span></div>
-        <button type="button" class="cart-pill" id="goCartTop">🛒 Кошик (<span id="cnt1">0</span>)</button>
+        <b>🤖 BotStudio | Акції 2+1</b>
+        <button class="cart-btn" onclick="openPage('cart')">🛒 Кошик (<span id="cnt1">0</span>)</button>
     </div>
 
-    <!-- ВКЛАДКА 1: КАТАЛОГ -->
-    <div id="page-cat" class="page active" style="padding:0;">
-        <div class="banner">
-            <span class="tag">🔥 АКЦІЯ 2+1</span>
-            <h3 style="margin-bottom:4px;">Замов 2 боти — 3-й у подарунок!</h3>
-            <p style="font-size:12px; color:#aaa;">Промокод на знижку 10%: <b>START10</b></p>
+    <div id="p-shop" class="grid">
+        <div class="card">
+            <div><div style="font-size:30px;">⚡</div><h4>Бот-візитівка</h4><p style="font-size:12px; color:#aaa;">Меню та прайс</p><b style="color:#56ccf2;">150 грн</b></div>
+            <button class="btn" onclick="add(this, 'Бот-візитівка', 150)">У кошик</button>
         </div>
 
-        <div class="grid">
-            <div class="card">
-                <div>
-                    <div style="font-size:26px;">⚡</div>
-                    <div class="title">Бот-візитівка</div>
-                    <div class="desc">Меню з кнопками прайсу та контактів</div>
-                </div>
-                <div>
-                    <div class="price">150 грн</div>
-                    <button type="button" class="btn item-btn" data-name="Бот-візитівка" data-price="150">У кошик</button>
-                </div>
-            </div>
+        <div class="card">
+            <div><div style="font-size:30px;">🛍</div><h4>Бот для заявок</h4><p style="font-size:12px; color:#aaa;">Замовлення в ТГ</p><b style="color:#56ccf2;">250 грн</b></div>
+            <button class="btn" onclick="add(this, 'Бот для заявок', 250)">У кошик</button>
+        </div>
 
-            <div class="card">
-                <div>
-                    <div style="font-size:26px;">🛍</div>
-                    <div class="title">Бот для заявок</div>
-                    <div class="desc">Прийом замовлень прямо вам у Telegram</div>
-                </div>
-                <div>
-                    <div class="price">250 грн</div>
-                    <button type="button" class="btn item-btn" data-name="Бот для заявок" data-price="250">У кошик</button>
-                </div>
-            </div>
+        <div class="card promo">
+            <div><div style="font-size:30px;">🎁</div><h4>Акція 2+1</h4><p style="font-size:12px; color:#aaa;">3 боти за ціною 2</p><b style="color:#f2c94c;">400 грн</b></div>
+            <button class="btn" onclick="add(this, 'Акція 2+1 (3 боти)', 400)">У кошик</button>
+        </div>
 
-            <div class="card promo">
-                <div>
-                    <div style="font-size:26px;">🎁</div>
-                    <div class="title">Акція 2+1 (3 боти)</div>
-                    <div class="desc">Замов 2 боти — отримай 3-й у подарунок!</div>
-                </div>
-                <div>
-                    <div class="price">400 грн</div>
-                    <button type="button" class="btn item-btn" data-name="Акція 2+1 (3 боти)" data-price="400">У кошик</button>
-                </div>
-            </div>
-
-            <div class="card promo">
-                <div>
-                    <div style="font-size:26px;">🚀</div>
-                    <div class="title">Бот + Міні-сайт</div>
-                    <div class="desc">Магазин із кошиком та запуском 24/7</div>
-                </div>
-                <div>
-                    <div class="price">350 грн</div>
-                    <button type="button" class="btn item-btn" data-name="Бот + Міні-сайт 24/7" data-price="350">У кошик</button>
-                </div>
-            </div>
+        <div class="card promo">
+            <div><div style="font-size:30px;">🚀</div><h4>Бот + Сайт 24/7</h4><p style="font-size:12px; color:#aaa;">Повний комплект</p><b style="color:#f2c94c;">350 грн</b></div>
+            <button class="btn" onclick="add(this, 'Бот + Сайт 24/7', 350)">У кошик</button>
         </div>
     </div>
 
-    <!-- ВКЛАДКА 2: КАЛЬКУЛЯТОР -->
-    <div id="page-calc" class="page">
-        <h3 style="margin-bottom:12px;">🧮 Калькулятор бота</h3>
+    <div id="p-calc" style="display:none;">
+        <h3 style="margin-bottom:10px;">🧮 Калькулятор ціни</h3>
         <div class="box">
-            <label class="row"><span>📱 Базове меню з кнопками (основа)</span><input type="checkbox" checked disabled></label>
-            <label class="row"><span>📝 Прийом заявок (+100 грн)</span><input type="checkbox" class="calc-chk" value="100" data-n="Заявки"></label>
-            <label class="row"><span>🛍 Міні-магазин (+150 грн)</span><input type="checkbox" class="calc-chk" value="150" data-n="Магазин"></label>
-            <label class="row"><span>☁️ Запуск 24/7 у хмарі (+50 грн)</span><input type="checkbox" class="calc-chk" value="50" data-n="24/7"></label>
+            <label class="row"><span>📱 Базове меню (основа)</span><input type="checkbox" checked disabled></label>
+            <label class="row"><span>📝 Прийом заявок (+100 грн)</span><input type="checkbox" class="opt" value="100" onchange="recalc()"></label>
+            <label class="row"><span>🛍 Міні-магазин (+150 грн)</span><input type="checkbox" class="opt" value="150" onchange="recalc()"></label>
+            <label class="row"><span>☁️ Запуск 24/7 (+50 грн)</span><input type="checkbox" class="opt" value="50" onchange="recalc()"></label>
         </div>
         <div class="box">
-            <h3 style="margin-bottom:10px;">Разом: <span id="calcSum" style="color:#56ccf2;">100 грн</span></h3>
-            <button type="button" class="btn" id="addCalcBtn" style="background:#27ae60;">➕ Додати збірку у кошик</button>
+            <h3>Разом: <span id="cSum" style="color:#56ccf2;">100</span> грн</h3>
+            <button class="btn" style="background:#27ae60;" onclick="addCustom()">➕ Додати збірку у кошик</button>
         </div>
     </div>
 
-    <!-- ВКЛАДКА 3: КОШИК ТА ОПЛАТА -->
-    <div id="page-cart" class="page">
-        <h3 style="margin-bottom:12px;">🛒 Оформлення та оплата</h3>
-        <div id="cartList"></div>
-
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input type="text" id="promoInp" class="input" style="margin:0;" placeholder="Промокод (START10)">
-            <button type="button" class="btn" id="promoBtn" style="width:auto; padding:0 18px;">ОК</button>
-        </div>
-
-        <div class="box">
-            <h3 style="color:#2ecc71;">До сплати: <span id="totalText">0 грн</span></h3>
-        </div>
+    <div id="p-cart" style="display:none;">
+        <h3 style="margin-bottom:10px;">🛒 Кошик та оплата</h3>
+        <div id="items"></div>
+        <h3 style="color:#2ecc71;">До сплати: <span id="sum">0</span> грн</h3>
 
         <div class="card-box">
-            <div style="font-size:12px; color:#aaa;">Реквізити для оплати (Monobank / Приват):</div>
-            <div style="font-size:18px; font-weight:bold; color:#2ecc71; margin:8px 0;" id="cardNum">4441 1144 0000 0000</div>
-            <button type="button" class="btn" id="copyCardBtn" style="background:#232734; border:1px solid #2ecc71; color:#2ecc71;">📋 Скопіювати номер картки</button>
+            <div style="font-size:12px; color:#aaa;">Оплата на картку (Моно / Приват):</div>
+            <div style="font-size:18px; font-weight:bold; color:#2ecc71; margin:6px 0;" id="cNum">4441 1144 3788 0766</div>
+            <button class="btn" style="background:#232734; border:1px solid #2ecc71;" onclick="copyNum()">📋 Скопіювати картку</button>
         </div>
 
-        <input type="text" id="userContact" class="input" placeholder="Ваш @username або телефон для зв'язку">
-        <button type="button" class="btn" id="orderBtn" style="background:#27ae60; padding:13px;">✅ Я оплатив — підтвердити замовлення</button>
-
-        <div id="orderResult" class="box" style="display:none; margin-top:12px; border-color:#2ecc71; background:#14241b;"></div>
+        <input type="text" id="tel" class="input" placeholder="Ваш @нік або телефон">
+        <button class="btn" style="background:#27ae60; padding:12px;" onclick="done()">✅ Я оплатив — підтвердити</button>
+        <div id="okMsg" class="box" style="display:none; border-color:#2ecc71; margin-top:10px;"></div>
     </div>
 
     <div class="nav">
-        <button type="button" class="nav-btn active" data-p="cat">🛍 Каталог</button>
-        <button type="button" class="nav-btn" data-p="calc">🧮 Калькулятор</button>
-        <button type="button" class="nav-btn" data-p="cart">🛒 Кошик (<span id="cnt2">0</span>)</button>
+        <button id="n-shop" class="active" onclick="openPage('shop')">🛍 Каталог</button>
+        <button id="n-calc" onclick="openPage('calc')">🧮 Калькулятор</button>
+        <button id="n-cart" onclick="openPage('cart')">🛒 Кошик (<span id="cnt2">0</span>)</button>
     </div>
 
     <script>
+        var tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) { tg.expand(); }
         var cart = [];
-        var discount = 0;
 
-        function notify(text) {
-            var t = document.getElementById('toast');
-            t.innerText = text;
-            t.style.display = 'block';
-            setTimeout(function() { t.style.display = 'none'; }, 2500);
+        function vibro() {
+            if (tg && tg.HapticFeedback) { tg.HapticFeedback.impactOccurred('light'); }
         }
 
-        function updateCounters() {
+        function upd() {
             document.getElementById('cnt1').innerText = cart.length;
             document.getElementById('cnt2').innerText = cart.length;
         }
 
-        function switchPage(pageName) {
-            var pages = document.getElementsByClassName('page');
-            for (var i = 0; i < pages.length; i++) {
-                pages[i].classList.remove('active');
+        function openPage(name) {
+            vibro();
+            document.getElementById('p-shop').style.display = (name === 'shop') ? 'grid' : 'none';
+            document.getElementById('p-calc').style.display = (name === 'calc') ? 'block' : 'none';
+            document.getElementById('p-cart').style.display = (name === 'cart') ? 'block' : 'none';
+            document.getElementById('n-shop').className = (name === 'shop') ? 'active' : '';
+            document.getElementById('n-calc').className = (name === 'calc') ? 'active' : '';
+            document.getElementById('n-cart').className = (name === 'cart') ? 'active' : '';
+            if (name === 'cart') { drawCart(); }
+        }
+
+        function add(btn, name, price) {
+            vibro();
+            var idx = -1;
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].name === name) { idx = i; break; }
             }
-            var navs = document.getElementsByClassName('nav-btn');
-            for (var j = 0; j < navs.length; j++) {
-                navs[j].classList.remove('active');
-                if (navs[j].getAttribute('data-p') === pageName) {
-                    navs[j].classList.add('active');
-                }
+            if (idx === -1) {
+                cart.push({ name: name, price: price });
+                btn.innerText = 'У кошику ✓';
+                btn.className = 'btn added';
+            } else {
+                cart.splice(idx, 1);
+                btn.innerText = 'У кошик';
+                btn.className = 'btn';
             }
-            document.getElementById('page-' + pageName).classList.add('active');
-            if (pageName === 'cart') {
-Use code with caution.
-renderCart();
-}
-}
-function renderCart() {
-var list = document.getElementById('cartList');
-if (cart.length === 0) {
-list.innerHTML = 'Кошик порожній. Оберіть послугу в каталозі!';
-document.getElementById('totalText').innerText = '0 грн';
-return;
-}
-list.innerHTML = '';
-var sum = 0;
-for (var i = 0; i < cart.length; i++) {
-sum += cart[i].price;
-var row = document.createElement('div');
-row.className = 'box';
-row.style.display = 'flex';
-row.style.justifyContent = 'space-between';
-row.style.alignItems = 'center';
-var txt = document.createElement('span');
-txt.innerHTML = '' + cart[i].name + ' — ' + cart[i].price + ' грн';
-var del = document.createElement('button');
-del.type = 'button';
-del.innerText = '✖';
-del.style.cssText = 'background:#eb5757; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:bold;';
-(function(index) {
-del.onclick = function() {
-cart.splice(index, 1);
-updateCounters();
-renderCart();
-notify('Видалено з кошика');
-};
-})(i);
-row.appendChild(txt);
-row.appendChild(del);
-list.appendChild(row);
-}
-var finalSum = sum - Math.round(sum * discount);
-document.getElementById('totalText').innerText = finalSum + ' грн';
-}
-// Навігація
-var navButtons = document.getElementsByClassName('nav-btn');
-for (var i = 0; i < navButtons.length; i++) {
-navButtons[i].onclick = function() {
-switchPage(this.getAttribute('data-p'));
-};
-}
-document.getElementById('goCartTop').onclick = function() {
-switchPage('cart');
-};
-// Кнопки "У кошик"
-var itemButtons = document.getElementsByClassName('item-btn');
-for (var i = 0; i < itemButtons.length; i++) {
-itemButtons[i].onclick = function() {
-var name = this.getAttribute('data-name');
-var price = parseInt(this.getAttribute('data-price'), 10);
-var found = -1;
-for (var j = 0; j < cart.length; j++) {
-if (cart[j].name === name) { found = j; break; }
-}
-if (found === -1) {
-cart.push({ name: name, price: price });
-this.innerText = 'У кошику ✓';
-this.classList.add('added');
-notify('✅ Додано: ' + name);
-} else {
-cart.splice(found, 1);
-this.innerText = 'У кошик';
-this.classList.remove('added');
-notify('Прибрано з кошика');
-}
-updateCounters();
-};
-}
-// Калькулятор
-var chks = document.getElementsByClassName('calc-chk');
-for (var i = 0; i < chks.length; i++) {
-chks[i].onchange = function() {
-var total = 100;
-for (var j = 0; j < chks.length; j++) {
-if (chks[j].checked) total += parseInt(chks[j].value, 10);
-}
-document.getElementById('calcSum').innerText = total + ' грн';
-};
-}
-document.getElementById('addCalcBtn').onclick = function() {
-var total = 100;
-var parts = ['Меню'];
-for (var j = 0; j < chks.length; j++) {
-if (chks[j].checked) {
-total += parseInt(chks[j].value, 10);
-parts.push(chks[j].getAttribute('data-n'));
-}
-}
-cart.push({ name: 'Збірка: ' + parts.join('+'), price: total });
-updateCounters();
-notify('✅ Збірку додано у кошик!');
-switchPage('cart');
-};
-// Промокод
-document.getElementById('promoBtn').onclick = function() {
-var code = document.getElementById('promoInp').value.trim().toUpperCase();
-if (code === 'START10') {
-discount = 0.1;
-renderCart();
-notify('✅ Знижка 10% застосована!');
-} else {
-notify('❌ Введіть промокод START10');
-}
-};
-// Копіювання картки
-document.getElementById('copyCardBtn').onclick = function() {
-var num = document.getElementById('cardNum').innerText.replace(/\s+/g, '');
-if (navigator.clipboard) {
-navigator.clipboard.writeText(num);
-}
-notify('✅ Номер картки скопійовано!');
-};
-// Підтвердження замовлення
-document.getElementById('orderBtn').onclick = function() {
-if (cart.length === 0) {
-notify('⚠️ Спочатку додайте послугу у кошик!');
-return;
-}
-var contact = document.getElementById('userContact').value.trim();
-if (!contact) {
-notify('⚠️ Вкажіть ваш @username або телефон!');
-return;
-}
-var names = [];
-for (var i = 0; i < cart.length; i++) {
-names.push(cart[i].name + ' (' + cart[i].price + ' грн)');
-}
-var total = document.getElementById('totalText').innerText;
-var resBox = document.getElementById('orderResult');
-resBox.style.display = 'block';
-            resBox.innerHTML = 'Замовлення сформовано! Обрано: ' + names.join(', ') + '. Сума: ' + total + '. Контакт: ' + contact;
-            notify('✅ Замовлення прийнято!');
-        };
+            upd();
+        }
+
+        function recalc() {
+            vibro();
+            var s = 100;
+            var opts = document.getElementsByClassName('opt');
+            for (var i = 0; i < opts.length; i++) {
+                if (opts[i].checked) { s += parseInt(opts[i].value, 10); }
+            }
+            document.getElementById('cSum').innerText = s;
+        }
+
+        function addCustom() {
+            var s = parseInt(document.getElementById('cSum').innerText, 10);
+            cart.push({ name: 'Збірка з калькулятора', price: s });
+            upd();
+            openPage('cart');
+        }
+
+        function drawCart() {
+            var box = document.getElementById('items');
+            var total = 0;
+            if (cart.length === 0) {
+                box.innerHTML = '<div class="box">Кошик порожній</div>';
+                document.getElementById('sum').innerText = '0';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < cart.length; i++) {
+                total += cart[i].price;
+                html += '<div class="box" style="display:flex; justify-content:space-between;"><span>' + cart[i].name + ' — <b>' + cart[i].price + ' грн</b></span><button onclick="del(' + i + ')" style="background:#eb5757; color:#fff; border:none; border-radius:5px; padding:2px 8px;">✖</button></div>';
+            }
+            box.innerHTML = html;
+            document.getElementById('sum').innerText = total;
+        }
+
+        function del(idx) {
+            vibro();
+            cart.splice(idx, 1);
+            upd();
+            drawCart();
+        }
+
+        function copyNum() {
+            vibro();
+            if (navigator.clipboard) { navigator.clipboard.writeText('4441114437880766'); }
+            document.getElementById('cNum').innerText = 'Скопійовано ✓';
+        }
+
+        function done() {
+            vibro();
+            var t = document.getElementById('tel').value.trim();
+            if (!t || cart.length === 0) { return; }
+            var res = document.getElementById('okMsg');
+            res.style.display = 'block';
+            res.innerText = 'Замовлення прийнято! Сума: ' + document.getElementById('sum').innerText + ' грн. Контакт: ' + t;
+        }
     </script>
 </body>
 </html>
